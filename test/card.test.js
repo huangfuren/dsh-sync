@@ -1,7 +1,7 @@
 // test/card.test.js — 设置卡片与状态通道。
 //
 // 这一类测的重点不是「界面长得对不对」（那只有真机能验），而是三件会静默失效的事：
-//   ① 客户端半到底有没有把 settings.plugins.tab 注册出去（槽名写错 = 页签永不出现，不报错）；
+//   ① 客户端半到底有没有把 plugins.tab 注册出去（槽名写错 = 卡片永不出现，不报错）；
 //   ② 客户端与宿主写的路由常量是否一致（两处各写一份，靠人记就会漂）；
 //   ③ 状态汇总在任何坏输入下是否都退化成哨兵值，而不是把卡片整张打空。
 import assert from 'node:assert/strict'
@@ -86,7 +86,7 @@ function fakeCtx(form) {
   }
 }
 
-test('客户端半：注册一个 settings.plugins.tab，id 与 order 正确', async () => {
+test('客户端半：注册一个 plugins.tab，id 与 order 正确', async () => {
   const mod = await loadClient()
   const { form } = fakeForm()
   const { ctx, registered } = fakeCtx(form)
@@ -95,9 +95,9 @@ test('客户端半：注册一个 settings.plugins.tab，id 与 order 正确', a
 
   assert.equal(registered.length, 1, '应当恰好注册一张卡片')
   const options = registered[0].options
-  assert.equal(options.name, 'settings.plugins.tab')
+  assert.equal(options.name, 'plugins.tab')
   assert.equal(options.id, 'sync', 'settings 命名空间必须等于 cordis entry id')
-  assert.equal(options.order, 104)
+  assert.equal(options.order, 103)
   assert.equal(options.locale, 'settings.sync', '缺 locale 就不会注入 props.t，卡片会整张抛错')
   assert.equal(typeof options.label, 'function')
   assert.equal(typeof registered[0].component, 'function')

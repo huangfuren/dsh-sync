@@ -1,9 +1,11 @@
-// client.js — dsh-sync 的浏览器半边：设置 → 内置插件 里的一张配置卡片。
+// client.js — dsh-sync 的浏览器半边：设置里的一张配置页（settings.section）。
 //
 // 为什么需要它：宿主 0.2.1-rc.2 的 dsh-settings 明确写着 autoGenerate
 // 「for clients that build pages from the schema; no shipped client does so yet」——
 // 只导出 Config 的插件在设置里根本不会出现任何卡片。想让默认值和本机状态可见，
-// 只能自己注册一个 settings.plugins.tab 贡献。
+// 只能自己注册一个 settings.section 贡献（dsh 0.2.2-rc.3 起该槽位同时出现在
+// 设置与插件页；旧的 settings.plugins.tab 已随 dsh-client-ui-settings-plugins
+// 一起在 0.2.2-rc.3 删除，0.3.0-rc.1 下注册它不会再有任何渲染）。
 //
 // 结构照 dsh-outline 的做法（手写单文件 IIFE、不引 tsdown/React 打包链）：
 //   · 配置读写走 configForms 共享表单（命名空间 = 本插件在 cordis.patch.yml 里的 entry id = "sync"）；
@@ -1259,11 +1261,13 @@ window.__ModuleLoader__.load({
         const t = typeof locale.bind === "function" ? locale.bind(NS) : null;
         const form = configForms && typeof configForms.get === "function" ? configForms.get(NS_KEY) : null;
         const controller = createController(form);
-        slots.inject("settings.plugins.tab", () => slots.register({
-          name: "settings.plugins.tab",
+        // 配置页挂插件页标签行（plugins.tab，同官方「插件市场」标签）；
+        // dsh 0.3.0-rc.1 起不再注册 settings.section，插件不再挤占设置侧栏。
+        // order 100+ 排在「插件市场」之后，本包是「迁移」类，放最后不抢位。
+        slots.inject("plugins.tab", () => slots.register({
+          name: "plugins.tab",
           id: NS_KEY,
-          // 排在 AList(103) 之后：第三方插件卡片按 order 升序，本包是「迁移」类，放最后不抢位。
-          order: 104,
+          order: 103,
           // locale 必须声明：渲染器只对声明了字典命名空间的条目注入 props.t，
           // 缺了它卡片里 t(...) 会抛错，整张卡片被错误边界摘掉 —— 表现为页签一片空白。
           locale: NS,
