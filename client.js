@@ -1261,13 +1261,15 @@ window.__ModuleLoader__.load({
         const t = typeof locale.bind === "function" ? locale.bind(NS) : null;
         const form = configForms && typeof configForms.get === "function" ? configForms.get(NS_KEY) : null;
         const controller = createController(form);
-        // 配置页挂插件页标签行（plugins.tab，同官方「插件市场」标签）；
-        // dsh 0.3.0-rc.1 起不再注册 settings.section，插件不再挤占设置侧栏。
-        // order 100+ 排在「插件市场」之后，本包是「迁移」类，放最后不抢位。
-        slots.inject("plugins.tab", () => slots.register({
-          name: "plugins.tab",
+        // 配置页挂载面（随手可切，改常量即可）：
+        //   "plugins.tab"      → 插件页顶部标签行（默认；order 103 排「插件市场」之后）
+        //   "settings.section" → 设置弹窗侧栏条目（旧行为；order 104 按原位）
+        const CARD_SURFACE = "plugins.tab";
+        const surface = CARD_SURFACE === "settings.section" ? "settings.section" : "plugins.tab";
+        slots.inject(surface, () => slots.register({
+          name: surface,
           id: NS_KEY,
-          order: 103,
+          order: surface === "plugins.tab" ? 103 : 104,
           // locale 必须声明：渲染器只对声明了字典命名空间的条目注入 props.t，
           // 缺了它卡片里 t(...) 会抛错，整张卡片被错误边界摘掉 —— 表现为页签一片空白。
           locale: NS,
